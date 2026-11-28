@@ -45,7 +45,7 @@ async function catalogoPublicado() {
     if (!hayBD()) return null;
     const raw = await Promise.race([redis(['GET', 'ee:catalogo']), new Promise((_, n) => setTimeout(() => n(new Error('tiempo')), 8000))]);
     const d = raw ? JSON.parse(raw) : null;
-    return d && Array.isArray(d.productos) && d.productos.length ? d.productos : null;
+    return d && Array.isArray(d.productos) && d.productos.length ? d : null;
   } catch (e) { console.log('SEO: sin base de datos (' + e.message + '), se usa el inventario base.'); return null; }
 }
 
@@ -56,7 +56,8 @@ const precioDesde = p => {
 
 (async () => {
   const base = inventarioBase();
-  const remoto = await catalogoPublicado();
+  const publicado = await catalogoPublicado();
+  const remoto = publicado && publicado.productos;
   const productos = (remoto || base.productos).filter(p => !p.oculto && precioDesde(p) != null);
   console.log('SEO: catálogo', remoto ? 'publicado desde el panel' : 'base', '·', productos.length, 'productos con precio');
 
@@ -154,5 +155,10 @@ const precioDesde = p => {
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     '  <url><loc>' + SITIO + '/</loc><lastmod>' + hoy + '</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n' +
     '  <url><loc>' + SITIO + '/privacidad</loc><lastmod>2026-11-29</lastmod></url>\n</urlset>\n');
+  /* Marca qué versión del catálogo quedó en esta publicación: /api/actualizar-google la compara cada día. */
+  if (publicado && process.env.VERCEL_ENV === 'production') {
+    try { const { redis } = require('../api/_bd.js'); await redis(['SET', 'ee:seo:fecha', String(publicado.fecha || '')]); console.log('SEO: versión del catálogo publicada', publicado.fecha); }
+    catch (e) { console.log('SEO: no se pudo guardar la versión del catálogo (' + e.message + ')'); }
+  }
   console.log('SEO: texto inicial', Math.round(contenido.length / 1024) + ' KB ·', grupos.length, 'categorías · favicon, imagen para compartir, robots.txt y sitemap.xml');
 })().catch(e => { console.error(e.message); process.exit(1); });
