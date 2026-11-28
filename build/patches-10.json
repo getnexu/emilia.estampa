@@ -1,0 +1,26 @@
+[
+ [
+  ".ee-hero3__over{font:",
+  ".ee-hero3__over{margin:0;font:"
+ ],
+ [
+  ".ee-hero3 h1{font:",
+  ".ee-hero3 .ee-hero3__lema{margin:0;max-width:none;font:"
+ ],
+ [
+  ".ee-hero3 h1 em{font-family",
+  ".ee-hero3 .ee-hero3__lema em{font-family"
+ ],
+ [
+  ".ee-hero3 h1 em{font-size:.95em}",
+  ".ee-hero3 .ee-hero3__lema em{font-size:.95em}"
+ ],
+ [
+  "  .ee-hero3 h1{order:2}",
+  "  .ee-hero3 .ee-hero3__lema{order:2}"
+ ],
+ [
+  "  .ee-hero3 p{order:4}",
+  "  .ee-hero3 p:not(.ee-hero3__lema){order:4}"
+ ]
+]

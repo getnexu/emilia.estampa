@@ -38,5 +38,11 @@
    "entrega === \"regiones\" ? \"Por pagar\" : \"Sin cargo\"",
    "entrega === \"regiones\" ? \"Por pagar\" : entrega === \"retiro\" ? \"Sin cargo\" : \"Según la entrega\""
   ]
+ ],
+ "585921da": [
+  [
+   "        <span className=\"ee-hero3__over\">Emprendimiento familiar · Hecho por encargo</span>\n        <h1>¿Lo creamos <em>juntas</em>?</h1>",
+   "        <h1 className=\"ee-hero3__over\">Productos personalizados en Renca, Santiago</h1>\n        <p className=\"ee-hero3__lema\" role=\"heading\" aria-level=\"2\">¿Lo creamos <em>juntas</em>?</p>"
+  ]
  ]
 }
