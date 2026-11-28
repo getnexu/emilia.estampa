@@ -1,0 +1,42 @@
+{
+ "1e37fe11": [
+  [
+   "function MiPedido({ items, entrega, setEntrega, comuna, setComuna, onQty, onRemove, onEditar, onCerrar, onCatalogo, onCopiar, onWhatsapp }) {\n  const panel = React.useRef(null);",
+   "function MiPedido({ items, entrega, setEntrega, comuna, setComuna, nombre = \"\", setNombre, fecha = \"\", setFecha, onQty, onRemove, onEditar, onCerrar, onCatalogo, onCopiar, onWhatsapp }) {\n  const panel = React.useRef(null);\n  /* Datos para coordinar sin idas y vueltas: nombre y forma de entrega obligatorios; comuna o ciudad si hay envío; fecha opcional. */\n  const [intento, setIntento] = React.useState(false);\n  const conEnvio = entrega === \"despacho\" || entrega === \"regiones\";\n  const faltan = { nombre: !nombre.trim(), entrega: !entrega, comuna: conEnvio && !comuna.trim() };\n  const listo = !faltan.nombre && !faltan.entrega && !faltan.comuna;\n  const hoy = new Date(); const minFecha = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000).toISOString().slice(0, 10);\n  const fechaTexto = (() => {\n    const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(fecha || \"\");\n    if (!m) return \"\";\n    const t = new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(\"es-CL\", { weekday: \"long\", day: \"numeric\", month: \"long\" });\n    return t.charAt(0).toUpperCase() + t.slice(1);\n  })();\n  const datos = { items, entrega, comuna, nombre: nombre.trim(), fecha: fechaTexto };\n  const pedirDatos = () => {\n    setIntento(true);\n    setTimeout(() => { const x = panel.current && panel.current.querySelector('[aria-invalid=\"true\"], .ee-mp__err'); if (x) { x.scrollIntoView({ block: \"center\", behavior: \"smooth\" }); if (x.focus) x.focus(); } }, 50);\n  };"
+  ],
+  [
+   "              <div style={{ display: \"grid\", gap: \"var(--sp-4)\", marginTop: \"var(--sp-5)\" }}>\n                <span className=\"ee-overline\">Entrega</span>\n                <DeliveryChoice value={entrega} onChange={setEntrega} />\n                {(entrega === \"despacho\" || entrega === \"regiones\") && (\n                  <Input label={entrega === \"regiones\" ? \"Ciudad (opcional)\" : \"Comuna (opcional)\"} value={comuna} onChange={e => setComuna(e.target.value)}\n                    placeholder=\"Para coordinar más rápido\" hint=\"La dirección exacta se coordina por WhatsApp.\" />\n                )}",
+   "              <div style={{ display: \"grid\", gap: \"var(--sp-4)\", marginTop: \"var(--sp-5)\" }}>\n                <span className=\"ee-overline\">Tus datos</span>\n                <Input id=\"ee-mp-nombre\" label=\"Tu nombre\" value={nombre} onChange={e => setNombre(e.target.value)} autoComplete=\"given-name\"\n                  placeholder=\"Ej.: Camila\" error={intento && faltan.nombre ? \"Escribe tu nombre para saber a quién respondemos.\" : null} />\n                <span className=\"ee-overline\">Entrega</span>\n                <DeliveryChoice value={entrega} onChange={setEntrega} />\n                {intento && faltan.entrega && <p className=\"ee-field__hint ee-field__hint--error ee-mp__err\" tabIndex={-1}>Elige cómo quieres recibir tu pedido.</p>}\n                {conEnvio && (\n                  <Input id=\"ee-mp-comuna\" label={entrega === \"regiones\" ? \"Ciudad\" : \"Comuna\"} value={comuna} onChange={e => setComuna(e.target.value)}\n                    placeholder={entrega === \"regiones\" ? \"Ej.: Concepción\" : \"Ej.: Maipú\"} hint=\"La dirección exacta se coordina por WhatsApp.\"\n                    error={intento && faltan.comuna ? (entrega === \"regiones\" ? \"Escribe tu ciudad para cotizar el envío.\" : \"Escribe tu comuna para el despacho.\") : null} />\n                )}\n                <Input id=\"ee-mp-fecha\" type=\"date\" label=\"¿Para cuándo lo necesitas? (opcional)\" value={fecha} min={minFecha} onChange={e => setFecha(e.target.value)}\n                  hint=\"La fecha final la confirmamos por WhatsApp según el plazo de producción.\" />"
+  ],
+  [
+   "            <WhatsappButton items={items} entrega={entrega} comuna={comuna} onOpen={onWhatsapp} />\n            <Button variant=\"secondary\" block icon=\"copy\" onClick={() => onCopiar(BuildOrderMessage({ items, entrega, comuna }))}>Copiar pedido</Button>",
+   "            {listo\n              ? <WhatsappButton {...datos} onOpen={onWhatsapp} />\n              : <Button size=\"lg\" block icon=\"message-circle\" onClick={pedirDatos}>Enviar mi pedido por WhatsApp</Button>}\n            {intento && !listo && <p className=\"ee-field__hint ee-field__hint--error\" role=\"alert\">Completa los datos marcados para enviar tu pedido.</p>}\n            <Button variant=\"secondary\" block icon=\"copy\" onClick={() => onCopiar(BuildOrderMessage(datos))}>Copiar pedido</Button>"
+  ]
+ ],
+ "5bc9218e": [
+  [
+   "function buildOrderMessage({\n  items = [],\n  entrega = \"retiro\",\n  comuna = \"\",\n  envio = 3500\n} = {}) {",
+   "function buildOrderMessage({\n  items = [],\n  entrega = \"retiro\",\n  comuna = \"\",\n  nombre = \"\",\n  fecha = \"\",\n  envio = 3500\n} = {}) {"
+  ],
+  [
+   "const partes = [\"Hola, Emilia Estampa. Quiero coordinar este pedido:\", \"\", lineas, \"\", \"Entrega: \" + (entrega === \"despacho\" ? \"Despacho RM\" : entrega === \"regiones\" ? \"Envío a regiones por pagar (Starken o Blue Express)\" : \"Retiro\")];",
+   "const partes = [\"Hola, Emilia Estampa.\" + (nombre ? \" Soy \" + nombre + \".\" : \"\") + \" Quiero coordinar este pedido:\", \"\", lineas, \"\", \"Entrega: \" + (entrega === \"despacho\" ? \"Despacho RM\" : entrega === \"regiones\" ? \"Envío a regiones por pagar (Starken o Blue Express)\" : entrega === \"retiro\" ? \"Retiro\" : \"por definir\")];"
+  ],
+  [
+   "  if (comuna) partes.push(\"Comuna: \" + comuna);",
+   "  if (comuna) partes.push((entrega === \"regiones\" ? \"Ciudad: \" : \"Comuna: \") + comuna);\n  if (fecha) partes.push(\"Lo necesito para: \" + fecha);"
+  ],
+  [
+   "  comuna,\n  envio,\n  label = \"Enviar mi pedido por WhatsApp\",",
+   "  comuna,\n  nombre,\n  fecha,\n  envio,\n  label = \"Enviar mi pedido por WhatsApp\","
+  ],
+  [
+   "    entrega,\n    comuna,\n    envio\n  }));",
+   "    entrega,\n    comuna,\n    nombre,\n    fecha,\n    envio\n  }));"
+  ],
+  [
+   "entrega === \"regiones\" ? \"Por pagar\" : \"Sin cargo\"",
+   "entrega === \"regiones\" ? \"Por pagar\" : entrega === \"retiro\" ? \"Sin cargo\" : \"Según la entrega\""
+  ]
+ ]
+}

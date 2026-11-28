@@ -54,7 +54,8 @@ const MEDICION = `<script>
         enviar('enviar_pedido', { lugar: lugar(el), total: total ? Number(total.replace(/\\./g, '')) : undefined });
       } else enviar('whatsapp', { lugar: lugar(el) });
     } else if (/instagram\\.com\\//.test(href)) enviar('instagram', { lugar: lugar(el) });
-    else if (/^personalizar y agregar$/i.test(texto)) enviar('agregar', { lugar: lugar(el) });
+    /* Solo cuenta el botón de la ficha del producto: el de las tarjetas solo abre la ficha. */
+    else if (/^personalizar y agregar$/i.test(texto) && el.closest('.ee-ficha')) enviar('agregar', { lugar: lugar(el) });
   }, true);
 })();
 </script>

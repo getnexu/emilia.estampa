@@ -18,6 +18,8 @@ const OUT = path.join(RAIZ, 'public');
 const INDEX_ORIGINAL = '8143df59baae413eedaf68d429478786e3cf7ef3';
 const REVISION = process.env.VERCEL_ENV !== 'production';
 const ICONOS_CDN = 'https://unpkg.com/lucide-static@0.436.0/icons/';
+const PATCHES_JS = require('./patches-js.json');
+const jsParchados = new Set();
 const sha1 = b => crypto.createHash('sha1').update(b).digest('hex');
 const EXT = { 'text/javascript': 'js', 'application/javascript': 'js', 'font/woff2': 'woff2', 'text/css': 'css', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/svg+xml': 'svg' };
 
@@ -50,7 +52,7 @@ const compilar = (codigo, nombre) => Babel.transform(codigo, {
     return s.slice(i + a.length, s.indexOf('</script>', i));
   };
   const manifest = JSON.parse(bloque('manifest'));
-  let tpl = aplicar(JSON.parse(bloque('template')), [...require('./patches.json'), ...require('./patches-2.json'), ...require('./patches-3.json'), ...require('./patches-4.json'), ...require('./patches-5.json'), ...require('./patches-6.json'), ...require('./patches-7.json'), ...require('./patches-8.json')], 'diseño');
+  let tpl = aplicar(JSON.parse(bloque('template')), [...require('./patches.json'), ...require('./patches-2.json'), ...require('./patches-3.json'), ...require('./patches-4.json'), ...require('./patches-5.json'), ...require('./patches-6.json'), ...require('./patches-7.json'), ...require('./patches-8.json'), ...require('./patches-9.json')], 'diseño');
 
   /* Fotos incrustadas → archivos en /img/ (nombre de la foto original si se conoce). */
   const fotos = new Map();
@@ -115,6 +117,9 @@ const compilar = (codigo, nombre) => Babel.transform(codigo, {
         continue; // ya no se necesita: el JSX se compila aquí
       }
       if (t.includes('data:image/')) t = sacarFotos(t);
+      /* Cambios a componentes del paquete (Mi pedido, mensaje de WhatsApp): build/patches-js.json, por archivo. */
+      const pj = PATCHES_JS[uuid.slice(0, 8)];
+      if (pj) { t = aplicar(t, pj, 'componente ' + uuid.slice(0, 8)); jsParchados.add(uuid.slice(0, 8)); }
       /* Íconos servidos desde la propia web (antes venían de unpkg.com: 19 descargas a otro servidor). */
       t = t.split(ICONOS_CDN).join('/a/icons/');
       /* La tienda no muestra productos sin precio (p. ej. «Box Día de la Mamá» pendiente); el panel sí los ve. */
@@ -130,6 +135,7 @@ const compilar = (codigo, nombre) => Babel.transform(codigo, {
   if (!babelUuid) throw new Error('No se identificó Babel en el paquete.');
   if (!piePuesto) throw new Error('No se pudo agregar Instagram al pie de página.');
   if (!filtrosPrecio) throw new Error('No se encontró el filtro de productos publicados.');
+  for (const k of Object.keys(PATCHES_JS)) if (!jsParchados.has(k)) throw new Error('No se aplicaron los cambios del componente ' + k + '.');
 
   /* Íconos Lucide (misma versión que usaba el diseño) copiados a /a/icons/. */
   const dirIconos = path.join(path.dirname(require.resolve('lucide-static/package.json')), 'icons');
