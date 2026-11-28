@@ -1,0 +1,10 @@
+[
+ [
+  "<SectionHeading overline=\"Reseñas\" title=\"Lo que dicen\" script=\"nuestras clientas\" />",
+  "{lista.length > 0 ? <SectionHeading overline=\"Reseñas\" title=\"Lo que dicen\" script=\"nuestras clientas\" /> : <SectionHeading overline=\"Tu opinión\" title=\"¿Ya recibiste\" script=\"tu pedido?\" />}"
+ ],
+ [
+  "<p className=\"ee-rs__vacio\">Todavía no hay reseñas publicadas. ¿Ya compraste? Sé la primera en contar tu experiencia.</p>",
+  "<p className=\"ee-rs__vacio\">Cuéntanos cómo te fue. Tu opinión ayuda a otras clientas a elegir su regalo.</p>"
+ ]
+]

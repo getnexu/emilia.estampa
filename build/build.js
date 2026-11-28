@@ -17,6 +17,7 @@ const RAIZ = path.join(__dirname, '..');
 const OUT = path.join(RAIZ, 'public');
 const INDEX_ORIGINAL = '8143df59baae413eedaf68d429478786e3cf7ef3';
 const REVISION = process.env.VERCEL_ENV !== 'production';
+const ICONOS_CDN = 'https://unpkg.com/lucide-static@0.436.0/icons/';
 const sha1 = b => crypto.createHash('sha1').update(b).digest('hex');
 const EXT = { 'text/javascript': 'js', 'application/javascript': 'js', 'font/woff2': 'woff2', 'text/css': 'css', 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/svg+xml': 'svg' };
 
@@ -49,7 +50,7 @@ const compilar = (codigo, nombre) => Babel.transform(codigo, {
     return s.slice(i + a.length, s.indexOf('</script>', i));
   };
   const manifest = JSON.parse(bloque('manifest'));
-  let tpl = aplicar(JSON.parse(bloque('template')), [...require('./patches.json'), ...require('./patches-2.json'), ...require('./patches-3.json'), ...require('./patches-4.json'), ...require('./patches-5.json'), ...require('./patches-6.json'), ...require('./patches-7.json')], 'diseño');
+  let tpl = aplicar(JSON.parse(bloque('template')), [...require('./patches.json'), ...require('./patches-2.json'), ...require('./patches-3.json'), ...require('./patches-4.json'), ...require('./patches-5.json'), ...require('./patches-6.json'), ...require('./patches-7.json'), ...require('./patches-8.json')], 'diseño');
 
   /* Fotos incrustadas → archivos en /img/ (nombre de la foto original si se conoce). */
   const fotos = new Map();
@@ -87,7 +88,7 @@ const compilar = (codigo, nombre) => Babel.transform(codigo, {
     '/*#__PURE__*/React.createElement("a", { href: "https://getnexus.cl/?utm_source=emiliaestampa&utm_medium=referral&utm_campaign=credito_footer", target: "_blank", rel: "noopener", title: "GetNexus \\xB7 Dise\\xF1o de p\\xE1ginas web y landing pages en Chile" }, "GetNexus"))));',
   ]];
 
-  let antes = 0, despues = 0, babelUuid = null, piePuesto = false;
+  let antes = 0, despues = 0, babelUuid = null, piePuesto = false, filtrosPrecio = 0;
   const rutas = {};
   for (const [uuid, e] of Object.entries(manifest)) {
     let buf = Buffer.from(e.data, 'base64');
@@ -104,11 +105,20 @@ const compilar = (codigo, nombre) => Babel.transform(codigo, {
         if (!r.ok) throw new Error('No se pudo bajar ' + url);
         t = await r.text();
         console.log('React de producción:', react[1], version);
+        /* Fotos con carga diferida: toda <img> creada con React baja solo cuando se acerca a la pantalla
+           (las que ya están a la vista se cargan igual de inmediato). */
+        if (react[1] === 'react') t += '\n;(function(){var R=window.React,c=R&&R.createElement;if(!c)return;R.createElement=function(t,p){' +
+          'if(t==="img"){var q=Object.assign({loading:"lazy",decoding:"async"},p||{});var a=Array.prototype.slice.call(arguments);a[1]=q;return c.apply(this,a)}' +
+          'return c.apply(this,arguments)}})();';
       } else if (t.length > 2000000 && t.includes('transformScriptTags')) {
         babelUuid = uuid;
         continue; // ya no se necesita: el JSX se compila aquí
       }
       if (t.includes('data:image/')) t = sacarFotos(t);
+      /* Íconos servidos desde la propia web (antes venían de unpkg.com: 19 descargas a otro servidor). */
+      t = t.split(ICONOS_CDN).join('/a/icons/');
+      /* La tienda no muestra productos sin precio (p. ej. «Box Día de la Mamá» pendiente); el panel sí los ve. */
+      t = t.replace(/filter\(function \(p\) \{\s*return !p\.oculto;\s*\}\)/g, () => { filtrosPrecio++; return 'filter(function (p) { return !p.oculto && !(p.precio == null && !(p.opciones || []).some(function (o) { return o.precio != null; })); })'; });
       if (t.includes('"Solo por WhatsApp. La web no procesa pagos."') && t.includes('function Footer')) { t = aplicar(t, PIE, 'pie'); piePuesto = true; }
       buf = Buffer.from(t, 'utf8');
     }
@@ -119,6 +129,25 @@ const compilar = (codigo, nombre) => Babel.transform(codigo, {
   }
   if (!babelUuid) throw new Error('No se identificó Babel en el paquete.');
   if (!piePuesto) throw new Error('No se pudo agregar Instagram al pie de página.');
+  if (!filtrosPrecio) throw new Error('No se encontró el filtro de productos publicados.');
+
+  /* Íconos Lucide (misma versión que usaba el diseño) copiados a /a/icons/. */
+  const dirIconos = path.join(path.dirname(require.resolve('lucide-static/package.json')), 'icons');
+  for (const f of fs.readdirSync(dirIconos)) if (f.endsWith('.svg')) escribir('a/icons/' + f, fs.readFileSync(path.join(dirIconos, f)));
+
+  /* Fotos más livianas, mismo tamaño en pantalla: JPG a máx. 1000 px (calidad 76) y el logo a 600 px.
+     Solo se reemplaza un archivo si el resultado pesa menos. */
+  const sharp = require('sharp');
+  let fotosAntes = 0, fotosDespues = 0;
+  for (const f of fs.readdirSync(path.join(OUT, 'img'))) {
+    const p = path.join(OUT, 'img', f), buf = fs.readFileSync(p);
+    let o = buf;
+    if (/\.jpe?g$/i.test(f)) o = await sharp(buf).rotate().resize({ width: 1000, height: 1000, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 76, mozjpeg: true }).toBuffer();
+    else if (/\.png$/i.test(f)) o = await sharp(buf).resize({ width: 600, withoutEnlargement: true }).png({ palette: true, quality: 85, compressionLevel: 9 }).toBuffer();
+    if (o.length < buf.length) fs.writeFileSync(p, o); else o = buf;
+    fotosAntes += buf.length; fotosDespues += o.length;
+  }
+  console.log('Fotos comprimidas:', (fotosAntes / 1048576).toFixed(1), 'MB →', (fotosDespues / 1048576).toFixed(1), 'MB');
 
   /* Diseño: quitar Babel, apuntar a los archivos nuevos, sin integrity (los archivos cambian). */
   tpl = tpl.replace(new RegExp('<script src="' + babelUuid + '"[^>]*></script>\\n?'), '');
