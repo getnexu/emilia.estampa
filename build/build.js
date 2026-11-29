@@ -177,7 +177,7 @@ const compilar = (codigo, nombre) => Babel.transform(codigo, {
   despues += Buffer.byteLength(tpl);
   const logo = [...fotos.values()].find(u => u.startsWith('/img/logo-emilia-estampa-'));
   if (logo) fs.copyFileSync(path.join(OUT, logo.slice(1)), path.join(OUT, 'logo-emilia-estampa.png'));
-  for (const rel of ['panel.html', 'ig.html', 'resenas-admin.html']) if (fs.existsSync(path.join(RAIZ, rel))) escribir(rel, fs.readFileSync(path.join(RAIZ, rel)));
+  for (const rel of ['panel.html', 'ig.html', 'resenas-admin.html', 'privacidad.html', 'js/consentimiento.js']) if (fs.existsSync(path.join(RAIZ, rel))) escribir(rel, fs.readFileSync(path.join(RAIZ, rel)));
   if (REVISION) escribir('_revision/resumen.txt', JSON.stringify({ fotos: fotos.size, scriptsCompilados: n, rutas }, null, 1));
 
   const mb = b => (b / 1048576).toFixed(1) + ' MB';

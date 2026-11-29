@@ -152,6 +152,7 @@ const precioDesde = p => {
   fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow: /panel\nDisallow: /resenas-admin\nDisallow: /api/\n\nSitemap: ' + SITIO + '/sitemap.xml\n');
   const hoy = new Date().toISOString().slice(0, 10);
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    '  <url><loc>' + SITIO + '/</loc><lastmod>' + hoy + '</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n</urlset>\n');
+    '  <url><loc>' + SITIO + '/</loc><lastmod>' + hoy + '</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n' +
+    '  <url><loc>' + SITIO + '/privacidad</loc><lastmod>2026-11-29</lastmod></url>\n</urlset>\n');
   console.log('SEO: texto inicial', Math.round(contenido.length / 1024) + ' KB ·', grupos.length, 'categorías · favicon, imagen para compartir, robots.txt y sitemap.xml');
 })().catch(e => { console.error(e.message); process.exit(1); });

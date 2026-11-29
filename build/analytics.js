@@ -35,6 +35,7 @@ const MEDICION = `<script>
   function enviar(n, datos) {
     datos = datos || {};
     try { window.va && window.va('event', { name: n, data: datos }); } catch (e) {}
+    try { if (window.gnAnuncio) { if (n === 'enviar_pedido') window.gnAnuncio('Lead', { valor: datos.total }); else if (n === 'agregar') window.gnAnuncio('AddToCart'); } } catch (e) {}
     try {
       var cuerpo = JSON.stringify({ n: n, lugar: datos.lugar });
       if (navigator.sendBeacon) navigator.sendBeacon('/api/evento', cuerpo);
@@ -61,11 +62,31 @@ const MEDICION = `<script>
 </script>
 `;
 
+/* Aviso de cookies y píxeles de anuncios (solo con ID configurado y si la persona acepta) + enlace a la política en el pie. */
+const COOKIES = `<script>window.GN_MEDICION = { metaPixel: '', google: '', privacidad: '/privacidad', color: '#9E3560' };</script>
+<script defer src="/js/consentimiento.js"></script>
+<script>
+(function () {
+  var n = 0, t = setInterval(function () {
+    var f = document.querySelector('footer');
+    if (f && !f.querySelector('.ee-privacidad')) {
+      var p = document.createElement('p');
+      p.className = 'ee-privacidad';
+      p.style.cssText = 'margin:12px 0 0;text-align:center;font-size:13px';
+      p.innerHTML = '<a href="/privacidad" style="color:inherit;text-decoration:underline">Privacidad y cookies</a>';
+      f.appendChild(p);
+    }
+    if ((f && f.querySelector('.ee-privacidad')) || ++n > 40) clearInterval(t);
+  }, 250);
+})();
+</script>
+`;
+
 const paginas = fs.readdirSync(OUT).filter(f => f.endsWith('.html'));
 for (const rel of paginas) {
   const f = path.join(OUT, rel), html = fs.readFileSync(f, 'utf8');
   if (html.split('</head>').length !== 2) { console.error(rel + ': no tiene un único </head>.'); process.exit(1); }
-  const extra = (rel === 'index.html' || rel === 'ig.html') ? MEDICION : '';
+  const extra = (rel === 'index.html' || rel === 'ig.html') ? MEDICION + COOKIES : '';
   fs.writeFileSync(f, html.replace('</head>', () => ANALYTICS + extra + '</head>'));
 }
-console.log('Web Analytics en:', paginas.join(', '), '· medición de contactos en index.html e ig.html');
+console.log('Web Analytics en:', paginas.join(', '), '· medición de contactos y aviso de cookies en index.html e ig.html');
