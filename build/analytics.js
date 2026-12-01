@@ -63,7 +63,7 @@ const MEDICION = `<script>
 `;
 
 /* Aviso de cookies y píxeles de anuncios (solo con ID configurado y si la persona acepta) + enlace a la política en el pie. */
-const COOKIES = `<script>window.GN_MEDICION = { metaPixel: '', google: '', privacidad: '/privacidad', color: '#9E3560' };</script>
+const COOKIES = `<script>window.GN_MEDICION = { metaPixel: '1150478710689668', google: '', privacidad: '/privacidad', color: '#9E3560' };</script>
 <script defer src="/js/consentimiento.js"></script>
 <script>
 (function () {
