@@ -1,10 +1,10 @@
 /* Contador de contactos: la web avisa aquí cada clic a WhatsApp, cada «Personalizar y agregar» y cada
    pedido enviado. Se guardan solo totales por mes (sin datos personales) en la base de datos de la tienda.
-   POST /api/evento  {n: "whatsapp"|"agregar"|"enviar_pedido", lugar: "hero"|"flotante"|...}
+   POST /api/evento  {n: "whatsapp"|"agregar"|"enviar_pedido"|"buscar", lugar: "hero"|"flotante"|... (en «buscar», la palabra buscada; «sin-resultados-…» si no encontró nada)}
    GET  /api/evento?mes=2026-11  → totales de ese mes (por defecto, el mes actual). */
 const { redis, hayBD, responder, fallo } = require("./_bd.js");
 
-const NOMBRES = new Set(["whatsapp", "agregar", "enviar_pedido", "instagram"]);
+const NOMBRES = new Set(["whatsapp", "agregar", "enviar_pedido", "instagram", "buscar"]);
 const limpiar = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "otro";
 const mesActual = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" }).slice(0, 7);
 
